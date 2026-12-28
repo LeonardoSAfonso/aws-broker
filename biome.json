@@ -1,0 +1,56 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 110
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    },
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
+    }
+  },
+  "linter": {
+    "domains": {
+      "types": "recommended"
+    },
+    "rules": {
+      "style": {
+        "useImportType": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**", "!src/valkey/**", "!src/testing/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["ioredis", "ioredis/**", "@nestjs/testing", "@nestjs/testing/**"],
+                    "message": "Optional peer: only src/valkey or src/testing may import it."
+                  },
+                  {
+                    "group": ["**/valkey/**", "**/testing/**", "aws-broker", "aws-broker/**"],
+                    "message": "The main entry works without the optional peers, so it cannot import another entry."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

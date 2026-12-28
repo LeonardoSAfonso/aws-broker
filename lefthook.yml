@@ -1,0 +1,18 @@
+pre-commit:
+  commands:
+    lint:
+      run: pnpm biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  commands:
+    format:
+      run: node scripts/check-commit-message.ts {1}
+
+pre-push:
+  parallel: true
+  commands:
+    typecheck:
+      run: pnpm typecheck
+    test:
+      run: pnpm test

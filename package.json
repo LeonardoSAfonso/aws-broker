@@ -1,0 +1,87 @@
+{
+  "name": "aws-broker",
+  "version": "0.0.0",
+  "description": "Typed SQS and SNS messaging for NestJS applications.",
+  "keywords": [
+    "nestjs",
+    "aws",
+    "sqs",
+    "sns",
+    "messaging",
+    "queue"
+  ],
+  "license": "MIT",
+  "author": "LeonardoSAfonso",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeonardoSAfonso/aws-broker.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./valkey": {
+      "types": "./dist/valkey/index.d.ts",
+      "default": "./dist/valkey/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepare": "lefthook install",
+    "prepack": "pnpm build",
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "lint": "biome check --error-on-warnings",
+    "lint:fix": "biome check --write",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "services:up": "docker compose up -d --build --wait",
+    "services:down": "docker compose down"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sns": "^3.1197.0",
+    "@aws-sdk/client-sqs": "^3.1197.0"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^12.7.0",
+    "@nestjs/core": "^12.7.0",
+    "@nestjs/testing": "^12.7.0",
+    "ioredis": "^5.11.1 || ^6.0.0",
+    "reflect-metadata": "^0.2.2",
+    "zod": "^4.6.4"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/testing": {
+      "optional": true
+    },
+    "ioredis": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "~2.6.12",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/testing": "^12.7.6",
+    "@types/node": "^24.0.0",
+    "ioredis": "^6.2.0",
+    "lefthook": "^2.3.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.tsbuildinfo
+
+# Written by the emulator on every start
+.aws-emulator/*
+!.aws-emulator/.gitkeep
+
+# Working notes, never published
+.scratch/
+
+.env
+.env.*

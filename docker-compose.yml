@@ -1,0 +1,37 @@
+name: aws-broker
+
+services:
+  # State lives in memory only. It serves HTTPS with a new certificate on every start, written to
+  # .aws-emulator/9297/ca.pem with mode 0600, so the container runs as the host user (HOST_UID and HOST_GID).
+  # Authentication is off because the tests use fake credentials, so the port is bound to the loopback only.
+  aws:
+    image: aws-broker-emulator:1.0.1421
+    build: ./docker/aws-emulator
+    platform: linux/amd64
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    command: ["--port", "9297", "--auth", "off", "--telemetry", "off"]
+    ports:
+      - "127.0.0.1:9297:9297"
+    volumes:
+      - ./.aws-emulator:/home/emulator/.aws/emulator
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -sf
+        - --cacert
+        - /home/emulator/.aws/emulator/9297/ca.pem
+        - https://127.0.0.1:9297/__admin/health
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
