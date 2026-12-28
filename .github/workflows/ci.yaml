@@ -86,6 +86,12 @@ jobs:
           set: |
             aws.cache-from=type=gha
             aws.cache-to=type=gha
+        # By default, the provenance of the build goes to the log and to an artifact, and it holds the whole event, with
+        # the title and the description of the pull request.
+        env:
+          BUILDX_METADATA_PROVENANCE: disabled
+          DOCKER_BUILD_SUMMARY: false
+          DOCKER_BUILD_RECORD_UPLOAD: false
 
       # The emulator writes its certificate as this user, and only the owner can read it.
       - name: Start the services
