@@ -62,3 +62,7 @@ The terms used in the code are in the [glossary](GLOSSARY.md), and the decisions
 ## License
 
 [MIT](LICENSE)
+
+```ts
+const port: number = 'not a number';
+```
