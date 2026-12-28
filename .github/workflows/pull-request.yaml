@@ -1,0 +1,50 @@
+name: Pull request
+# The default name of a run is the title of the pull request, which may hold a forbidden term.
+run-name: Text of pull request ${{ github.event.number }}
+
+# Apart from the CI because an edit of the title, of the description or of the base has to run these checks again, and only these.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.event.number }}
+  cancel-in-progress: true
+
+# The scripts read the title and the description from the event file. In a workflow expression or in `env`, GitHub would
+# write them to the log.
+jobs:
+  title:
+    name: Title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/check-commit-message.ts --pull-request
+
+  terms:
+    name: Forbidden terms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history of this ref only. With 0, git fetches every branch and writes their names to the log.
+          fetch-depth: 2147483647
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/check-forbidden-terms.ts
+        env:
+          FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}

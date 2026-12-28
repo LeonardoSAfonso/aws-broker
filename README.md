@@ -39,7 +39,23 @@ pnpm services:down
 - The emulator creates a new certificate on every start. The Vitest configuration already makes the tests trust it. For another Node process, set `NODE_EXTRA_CA_CERTS=.aws-emulator/9297/ca.pem`.
 - The emulator uses port 9297 and Valkey uses port 6379, on the loopback only.
 
-Commit messages follow `<type>(<scope>): <description>`, and a git hook checks them.
+Two more suites run in CI:
+
+```sh
+pnpm test:package
+pnpm test:secrets
+```
+
+- `test:package` installs the tarball in an empty project, and compiles the `ts` blocks of this file and of `docs/guides`, and the files in `examples`.
+- `test:secrets` checks the secret scan, `scripts/scan-secrets.ts`, with the rules in `.gitleaks.toml`. Both need [gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`.
+
+The first line of a commit message and the title of a pull request follow `<type>(<scope>): <description>`, without a ticket key. A git hook checks the first, and CI the second.
+
+### Repository settings that CI needs
+
+- `develop` is the default branch. The weekly run and the security updates only use the default branch.
+- A squash merge takes its message from the title of the pull request.
+- The secret `FORBIDDEN_TERMS` exists twice, for Actions and for Dependabot, because GitHub keeps them apart. It has one term per line. A term matches anywhere, ignoring case and accents, and a term between double quotes matches only as a whole word. Without the list, the check fails.
 
 The terms used in the code are in the [glossary](GLOSSARY.md), and the decisions are in [docs/adr](docs/adr/).
 

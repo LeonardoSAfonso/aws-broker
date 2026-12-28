@@ -1,0 +1,44 @@
+version: 2
+
+# Security updates do not wait for the schedule. They go to the default branch, so it has to be develop.
+# The emulator image and the minimum version of the peers change only by hand, in a pull request of their own.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    # Keeps the minimums in package.json while they allow the new version.
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      tooling:
+        patterns: ["*"]
+    ignore:
+      # The supported range of a peer, of Node and of TypeScript is a decision, not an update.
+      - dependency-name: "@nestjs/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: ioredis
+        update-types: ["version-update:semver-major"]
+      - dependency-name: reflect-metadata
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: zod
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]

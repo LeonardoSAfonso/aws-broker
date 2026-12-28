@@ -1,0 +1,34 @@
+# This file is public: it must not name a host, a domain or a system. Those go in the FORBIDDEN_TERMS secret.
+# The only AWS account allowed here is the emulator's, 000000000000.
+# scripts/scan-secrets.ts runs these rules apart from the default ones of gitleaks.
+title = "aws-broker"
+
+[[rules]]
+id = "aws-arn"
+description = "ARN of a real AWS resource"
+regex = '''\barn:aws[a-z-]*:[a-z0-9-]+:[a-z0-9-]*:(?:\d{12})?:[\w/.:*-]+'''
+keywords = ["arn:aws"]
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''^arn:[^:]+:[^:]+:[^:]*:000000000000:''']
+
+[[rules]]
+id = "aws-queue-url"
+description = "URL of a real SQS queue"
+regex = '''https?://[\w.-]+\.(?:amazonaws\.com(?:\.cn)?|api\.aws)(?::\d+)?/\d{12}/[\w.-]+'''
+keywords = ["amazonaws.com", "api.aws"]
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''/000000000000/''']
+
+# The first alternative takes the end of a UUID, so that it can be allowed.
+[[rules]]
+id = "aws-account-id"
+description = "AWS account ID"
+regex = '''(?i)\b[0-9a-f]{4}-[0-9a-f]{4}-\d{12}\b|(?:^|[^0-9a-z])(\d{12})(?:\b|_)|(?:^|[^\w-])(\d{4}-\d{4}-\d{4})(?:[^\w-]|$)'''
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)[0-9a-f]{4}-[0-9a-f]{4}-\d{12}$''', '''000000000000_?$''']
